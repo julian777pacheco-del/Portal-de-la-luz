@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#261309" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Portal de la Luz" />
+  <title>El Portal de la Luz — Escape Room Navideño</title>
+  <link id="app-manifest" rel="manifest" href="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38' shape-rendering='crispEdges'><rect width='32' height='38' fill='%23261309'/><rect x='14' y='2' width='4' height='3' fill='%23e61c1c'/><rect x='11' y='5' width='10' height='7' fill='%23f24916'/><rect x='13' y='8' width='6' height='4' fill='%23ffae19'/><rect x='10' y='16' width='12' height='14' fill='%23f7f0c8'/><rect x='6' y='30' width='20' height='4' fill='%23593018'/></svg>" />
+  <style>
+    :root {
+      --wood-darkest: #140904;
+      --wood-dark: #261309;
+      --wood-mid: #402111;
+      --wood-light: #63361c;
+      --wood-warm: #824926;
+      --parchment: #f0dfc2;
+      --parchment-dim: #cbb28c;
+      --gold: #f0c05a;
+      --amber: #ff9c38;
+      --frost: #d6ecff;
+      --ink: #29160a;
+      --ok: #5bb368;
+      --err: #d1493b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      image-rendering: pixelated;
+    }
+
+    /* Cursor personalizado estilo pixel art */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #211108 0%, #0d0603 100%);
+      color: var(--parchment);
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'><path d='M2 2h4v4H2zm4 4h4v4H6zm4 4h4v4h-4zm4 4h4v4h-4zM2 6h2v10H2zm4 10h6v2H6z' fill='%23f0c05a' stroke='%23140904' stroke-width='1'/></svg>") 2 2, auto;
+    }
+
+    .interactive, button, input, select {
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' shape-rendering='crispEdges'><rect x='10' y='2' width='4' height='12' fill='%23f0dfc2' stroke='%23140904' stroke-width='1'/><rect x='6' y='10' width='12' height='12' fill='%23f0c05a' stroke='%23140904' stroke-width='1'/><rect x='10' y='14' width='4' height='4' fill='%23ff9c38'/></svg>") 12 2, pointer !important;
+    }
+
+    /* Marco principal estilo portal de madera vieja */
+    .game-shell {
+      width: 100%;
+      max-width: 980px;
+      background: #221108;
+      border: 6px solid #593018;
+      box-shadow: 0 0 0 4px #120803, 0 24px 60px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pantalla de Menú de Inicio */
+    .start-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 4px, transparent 4px, transparent 46px),
+        radial-gradient(circle at 50% 35%, #4a2613 0%, #1d0e06 78%, #100703 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .start-card {
+      max-width: 620px;
+      background: rgba(24, 12, 5, 0.92);
+      border: 4px solid var(--wood-warm);
+      box-shadow: 0 0 0 4px #120702, 0 18px 40px rgba(0,0,0,0.85);
+      padding: 26px 22px;
+    }
+
+    .start-title {
+      font-size: 1.85rem;
+      color: var(--gold);
+      margin: 0 0 8px 0;
+      text-shadow: 3px 3px 0 #120702;
+      letter-spacing: 2px;
+    }
+
+    .start-subtitle {
+      color: var(--frost);
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .start-preview-sprites {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 24px;
+      margin: 16px 0 22px 0;
+      padding: 12px;
+      background: #180c05;
+      border: 2px solid #4d2914;
+    }
+
+    .px-btn {
+      font-family: inherit;
+      font-weight: bold;
+      background: linear-gradient(180deg, #7d4523 0%, #4d2812 100%);
+      color: var(--parchment);
+      border: 3px solid #a86438;
+      box-shadow: 0 4px 0 #140803;
+      padding: 9px 16px;
+      font-size: 0.95rem;
+      transition: transform 0.08s, filter 0.12s;
+    }
+
+    .px-btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .px-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #140803;
+    }
+
+    .px-btn-gold {
+      background: linear-gradient(180deg, #d99b38 0%, #8f5c14 100%);
+      border-color: #ffd57e;
+      color: #1c0d04;
+      font-size: 1.1rem;
+      padding: 12px 26px;
+    }
+
+    /* Barra superior HUD */
+    .hud-bar {
+      background: repeating-linear-gradient(90deg, #2d170b 0px, #2d170b 36px, #211007 36px, #211007 40px);
+      border-bottom: 4px solid #593018;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-indicator {
+      background: #140903;
+      border: 2px solid #784627;
+      padding: 6px 12px;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    /* Escena en primera persona */
+    .viewport {
+      position: relative;
+      height: 450px;
+      width: 100%;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.03) 0px, rgba(255, 210, 160, 0.03) 3px, transparent 3px, transparent 52px),
+        linear-gradient(180deg, #4b2814 0%, #331a0c 64%, #211007 64%, #160a04 100%);
+      transition: filter 0.5s ease;
+    }
+
+    .viewport.dimmed {
+      filter: brightness(0.68) contrast(1.08);
+    }
+
+    /* Tablas destartaladas y vigas de portal */
+    .wood-beams {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #1b0d05 0%, #2e170a 5%, transparent 6%, transparent 94%, #2e170a 95%, #1b0d05 100%),
+        linear-gradient(180deg, #1b0d05 0%, #2e170a 6%, transparent 7%);
+      z-index: 4;
+    }
+
+    /* Suelo de madera vieja */
+    .wood-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background:
+        repeating-linear-gradient(0deg, #3b1f10 0px, #3b1f10 18px, #1f0f06 18px, #1f0f06 21px, #4a2815 21px, #4a2815 38px);
+      border-top: 4px solid #6e3d20;
+      z-index: 1;
+    }
+
+    /* Ventana nevada navideña */
+    .snow-window {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 196px;
+      height: 152px;
+      background: linear-gradient(180deg, #162b40 0%, #2f5578 65%, #d6ecff 100%);
+      border: 8px solid #593018;
+      box-shadow: 0 0 0 3px #140903, inset 0 0 20px rgba(214, 236, 255, 0.45);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .snow-window::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 6px;
+      background: #472512;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .snow-window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 6px;
+      background: #472512;
+      transform: translateY(-50%);
+      z-index: 3;
+    }
+
+    .snowflake {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #ffffff;
+      opacity: 0.85;
+      animation: fallSnow linear infinite;
+    }
+
+    @keyframes fallSnow {
+      0% { transform: translateY(-10px); }
+      100% { transform: translateY(160px); }
+    }
+
+    /* Guirnalda navideña */
+    .garland {
+      position: absolute;
+      top: 14px;
+      left: 12%;
+      right: 12%;
+      height: 16px;
+      border-bottom: 6px dashed #2d5e32;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Elementos interactivos en escena */
+    .hotspot {
+      position: absolute;
+      z-index: 6;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .hotspot:hover {
+      transform: scale(1.04);
+      filter: drop-shadow(0 0 8px rgba(240, 192, 90, 0.75));
+    }
+
+    /* Animaciones sencillas Pixel Art */
+    @keyframes idleBreathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes npcTalkHop {
+      0% { transform: translateY(0); }
+      35% { transform: translateY(-10px); }
+      70% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    .npc-sprite {
+      animation: idleBreathe 2.4s steps(2, end) infinite;
+    }
+
+    .npc-hop {
+      animation: npcTalkHop 0.35s steps(3, end);
+    }
+
+    /* Muebles pixel art */
+    .desk-furniture {
+      bottom: 48px;
+      left: 55px;
+      width: 245px;
+      height: 138px;
+      background: #593018;
+      border: 4px solid #261207;
+      box-shadow: inset 0 8px 0 #754122;
+    }
+
+    .drawer-box {
+      position: absolute;
+      width: 96px;
+      height: 36px;
+      background: #472512;
+      border: 3px solid #1f0e05;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--parchment-dim);
+    }
+
+    .drawer-box::after {
+      content: "";
+      width: 14px;
+      height: 6px;
+      background: var(--gold);
+      border: 1px solid #140903;
+    }
+
+    .wardrobe-furniture {
+      bottom: 58px;
+      left: 52px;
+      width: 185px;
+      height: 245px;
+      background: #4d2813;
+      border: 4px solid #1f0e05;
+      display: flex;
+    }
+
+    .wardrobe-door {
+      flex: 1;
+      border: 2px solid #2b1509;
+      background: repeating-linear-gradient(0deg, #593018 0px, #593018 28px, #472512 28px, #472512 31px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .door-portal {
+      bottom: 58px;
+      right: 48px;
+      width: 132px;
+      height: 235px;
+      background: #381d0e;
+      border: 6px solid #6b3b1e;
+      border-radius: 50px 50px 0 0;
+      box-shadow: inset 0 0 18px #120702;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .padlock-badge {
+      background: #1b0d05;
+      border: 3px solid var(--gold);
+      padding: 6px 10px;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    /* Inscripción revelada en pared */
+    .wall-clue {
+      position: absolute;
+      top: 52px;
+      left: 48px;
+      background: rgba(20, 9, 3, 0.82);
+      border: 2px dashed var(--gold);
+      padding: 8px 12px;
+      color: var(--gold);
+      font-size: 0.85rem;
+      z-index: 5;
+      max-width: 240px;
+    }
+
+    /* Cuadro de diálogo en español */
+    .dialogue-panel {
+      background: #1a0d06;
+      border-top: 4px solid #6b3b1e;
+      padding: 12px 16px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .speaker-name {
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .dialogue-text {
+      color: var(--parchment);
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    /* Barra de inventario */
+    .inventory-bar {
+      background: #120803;
+      border-top: 3px solid #4d2813;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inv-label {
+      color: var(--parchment-dim);
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .inv-slot {
+      background: #291409;
+      border: 2px solid #6b3b1e;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--parchment);
+    }
+
+    .inv-slot.selected {
+      border-color: var(--gold);
+      background: #472512;
+      box-shadow: 0 0 10px rgba(240, 192, 90, 0.45);
+    }
+
+    /* =========================================================================
+       PANTALLA EN PRIMERA PERSONA: ENCENDER LA VELA CON EL FÓSFORO
+       ========================================================================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 5, 2, 0.92);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #291409;
+      border: 4px solid #824926;
+      box-shadow: 0 0 0 4px #120702;
+      padding: 20px;
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .candle-stage {
+      position: relative;
+      height: 290px;
+      background: radial-gradient(circle at 50% 45%, #241208 0%, #0d0603 100%);
+      border: 3px solid #593018;
+      margin: 14px 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.6s ease;
+    }
+
+    .candle-stage.lit {
+      background: radial-gradient(circle at 50% 42%, #754218 0%, #381c0a 58%, #140903 100%);
+    }
+
+    /* Animación pixel art de creación de la llama al encenderla con el fósforo */
+    @keyframes flameIgniteGrow {
+      0% {
+        transform: scale(0.1) translateY(14px);
+        opacity: 0;
+      }
+      40% {
+        transform: scale(1.28) translateY(-3px);
+        opacity: 1;
+      }
+      70% {
+        transform: scale(0.92) translateY(0px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes flamePixelFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.08) scaleX(0.94); }
+    }
+
+    .flame-igniting {
+      animation: flameIgniteGrow 0.65s steps(5, end) forwards, flamePixelFlicker 0.55s steps(2, end) 0.65s infinite;
+      transform-origin: bottom center;
+    }
+
+    .flame-burning {
+      animation: flamePixelFlicker 0.55s steps(2, end) infinite;
+      transform-origin: bottom center;
+    }
+
+    .matchstick-cursor {
+      position: absolute;
+      right: 36px;
+      bottom: 34px;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .match-wood {
+      width: 68px;
+      height: 8px;
+      background: #d9a76a;
+      border: 2px solid #140903;
+    }
+
+    .match-head {
+      width: 14px;
+      height: 12px;
+      background: #b8332a;
+      border: 2px solid #140903;
+      position: relative;
+    }
+
+    .match-fire {
+      position: absolute;
+      top: -16px;
+      left: -2px;
+      width: 14px;
+      height: 16px;
+      background: #ff9c38;
+      border: 2px solid #d13b27;
+      box-shadow: 0 0 12px #ff9c38;
+      display: none;
+      animation: flamePixelFlicker 0.3s steps(2, end) infinite;
+    }
+
+    .match-fire.on {
+      display: block;
+    }
+
+    .spark-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #ffe066;
+      pointer-events: none;
+      animation: sparkFly 0.5s steps(4, end) forwards;
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(0, 0); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
+    }
+
+    /* =========================================================================
+       PANTALLA EN PRIMERA PERSONA: LEYENDO EL LIBRO ABIERTO
+       ========================================================================= */
+    .open-book-frame {
+      position: relative;
+      max-width: 780px;
+      width: 100%;
+      background: #2b1509;
+      border: 4px solid #824926;
+      padding: 18px;
+      box-shadow: 0 0 0 4px #120702;
+    }
+
+    .book-visual-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: #f5f2eb;
+      border: 8px solid #7d3e1d;
+      box-shadow: inset 0 0 0 4px #b8b2a6, 0 10px 28px rgba(0,0,0,0.8);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      color: #241308;
+      text-align: left;
+    }
+
+    .book-visual-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 8px;
+      background: #9e988c;
+      transform: translateX(-50%);
+    }
+
+    .book-page {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .book-page h4 {
+      margin: 0 0 10px 0;
+      color: #6e3516;
+      border-bottom: 2px solid #c7bfb2;
+      padding-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    .verse-key {
+      background: #f7dfa4;
+      border: 1px solid #c99636;
+      padding: 1px 5px;
+      font-weight: bold;
+      color: #5c2709;
+    }
+
+    @keyframes pageTurnAnim {
+      0% { opacity: 0.2; transform: scaleX(0.95); }
+      100% { opacity: 1; transform: scaleX(1); }
+    }
+
+    .page-turned {
+      animation: pageTurnAnim 0.28s steps(4, end);
+    }
+
+    /* Candado modal */
+    .lock-input {
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      background: #140903;
+      color: var(--gold);
+      border: 3px solid var(--gold);
+      padding: 10px;
+      width: 220px;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 680px) {
+      .book-visual-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .book-visual-wrapper::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-shell">
+  <!-- MENÚ DE INICIO -->
+  <div id="start-screen" class="start-screen">
+    <div class="start-card">
+      <h1 class="start-title">EL PORTAL DE LA LUZ</h1>
+      <div class="start-subtitle">Escape Room Navideño en Primera Persona · Pixel Art</div>
+      <p style="font-size: 0.92rem; line-height: 1.5; color: var(--parchment-dim);">
+        Fuera cae la nieve de diciembre. Estás dentro de un antiguo portal de madera vieja.
+        Rebusca en cajones, armarios, enciende la vela con un fósforo y lee las Escrituras
+        para descubrir las claves de cada candado hasta llegar a Belén.
+      </p>
+      <div class="start-preview-sprites" id="menu-sprite-preview"></div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="px-btn px-btn-gold" onclick="startGame()">▶ COMENZAR AVENTURA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR -->
+  <div class="hud-bar">
+    <div class="room-indicator" id="room-title">Habitación 1/4: El Portal del Escritorio</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="px-btn" onclick="requestHint()">💡 Pista sutil</button>
+      <button class="px-btn" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- ESCENA PRINCIPAL EN PRIMERA PERSONA -->
+  <div id="viewport" class="viewport dimmed">
+    <div class="wood-beams"></div>
+    <div class="garland"></div>
+    <div class="snow-window" id="snow-window"></div>
+    <div id="scene-content"></div>
+    <div class="wood-floor"></div>
+  </div>
+
+  <!-- CUADRO DE DIÁLOGO E INTERACCIONES -->
+  <div class="dialogue-panel">
+    <div class="speaker-name" id="speaker-name">Narrador</div>
+    <div class="dialogue-text" id="dialogue-text">
+      La estancia está en penumbra y hace frío fuera. Examina el escritorio, los cajones y habla con quienes esperan aquí.
+    </div>
+  </div>
+
+  <!-- INVENTARIO -->
+  <div class="inventory-bar">
+    <span class="inv-label">MOCHILA:</span>
+    <div id="inventory-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<!-- MODAL PRIMERA PERSONA: ENCENDER VELA CON FÓSFORO -->
+<div id="candle-modal" class="overlay-screen">
+  <div class="modal-box">
+    <h3 style="color:var(--gold); margin:0 0 6px 0;">🕯️ LA VELA DEL PORTAL</h3>
+    <p id="candle-status-text" style="font-size:0.9rem; color:var(--parchment-dim); margin:0;">
+      La vela está apagada sobre su platillo oscuro. Raspa el fósforo y acércalo a la mecha.
+    </p>
+    <div id="candle-stage" class="candle-stage">
+      <div id="candle-svg-container" style="position:relative; width:150px; height:190px; display:flex; align-items:center; justify-content:center;"></div>
+      <div id="matchstick" class="matchstick-cursor">
+        <div class="match-head"><div id="match-fire" class="match-fire"></div></div>
+        <div class="match-wood"></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="px-btn px-btn-gold" id="btn-strike-match" onclick="strikeMatchAction()">🔥 Raspar fósforo</button>
+      <button class="px-btn" id="btn-ignite-wick" style="display:none;" onclick="igniteCandleAction()">✨ Acercar fuego a la mecha</button>
+      <button class="px-btn" onclick="closeCandleModal()">Cerrar vista</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRIMERA PERSONA: LEYENDO EL LIBRO ABIERTO -->
+<div id="book-modal" class="overlay-screen">
+  <div class="open-book-frame">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span id="book-modal-title" style="color:var(--gold); font-weight:bold;">📖 LECTURA DE LAS ESCRITURAS</span>
+      <button class="px-btn" onclick="closeBookModal()">Cerrar libro ✕</button>
+    </div>
+    <div class="book-visual-wrapper">
+      <div class="book-page" id="book-left-page"></div>
+      <div class="book-page" id="book-right-page"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+      <button class="px-btn" id="btn-book-prev" onclick="changeBookSpread(-1)">◀ Página anterior</button>
+      <span id="book-page-num" style="font-size:0.85rem; color:var(--parchment-dim);">Página 1</span>
+      <button class="px-btn" id="btn-book-next" onclick="changeBookSpread(1)">Página siguiente ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CANDADO DE PUERTA -->
+<div id="lock-modal" class="overlay-screen">
+  <div class="modal-box" style="max-width:420px;">
+    <h3 id="lock-title" style="color:var(--gold); margin:0 0 8px 0;">🔒 CANDADO DE LA PUERTA</h3>
+    <p id="lock-desc" style="font-size:0.9rem; color:var(--parchment-dim);"></p>
+    <input type="text" id="lock-input" class="lock-input" maxlength="6" autocomplete="off" />
+    <div id="lock-feedback" style="min-height:22px; font-size:0.88rem; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="px-btn px-btn-gold" onclick="submitLockCode()">Abrir candado</button>
+      <button class="px-btn" onclick="closeLockModal()">Volver</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================================
+     SPRITES PIXEL ART EN SVG FIDELIZADOS A TUS TRES IMÁGENES
+     1) Vela en platillo oscuro (apagada sin fueguito / encendida con llama pixel)
+     2) Libro cerrado marrón con placa dorada
+     3) Libro abierto de páginas claras con líneas grises
+     4) NPCs pixel art (Pastor, María, José con el Niño, Rey Mago)
+     ========================================================================= */
+  function getCandleSVG(isLit, isIgniting = false) {
+    const flameClass = isIgniting ? "flame-igniting" : (isLit ? "flame-burning" : "");
+    const flameGroup = isLit ? `
+      <g class="${flameClass}">
+        <!-- Llama pixel art escalonada igual a tu sprite -->
+        <rect x="14" y="2" width="4" height="3" fill="#e61c1c"/>
+        <rect x="11" y="5" width="10" height="7" fill="#f24916"/>
+        <rect x="13" y="8" width="6" height="4" fill="#ffae19"/>
+        <rect x="13" y="10" width="6" height="2" fill="#fff033"/>
+      </g>
+    ` : "";
+
+    return `
+      <svg viewBox="0 0 32 38" width="100%" height="100%" shape-rendering="crispEdges">
+        ${flameGroup}
+        <!-- Mecha oscura -->
+        <rect x="14" y="12" width="4" height="4" fill="#2b170b"/>
+        <!-- Cuerpo de cera crema con sombreado lateral -->
+        <rect x="10" y="16" width="12" height="14" fill="#f7f0c8"/>
+        <rect x="10" y="16" width="2" height="6" fill="#ede09f"/>
+        <rect x="20" y="16" width="2" height="6" fill="#ede09f"/>
+        <rect x="10" y="22" width="2" height="8" fill="#d9cca3"/>
+        <rect x="20" y="22" width="2" height="8" fill="#d9cca3"/>
+        <rect x="12" y="22" width="8" height="8" fill="#f2ebd4"/>
+        <!-- Platillo / base de madera oscura -->
+        <rect x="6" y="30" width="20" height="2" fill="#29170c"/>
+        <rect x="8" y="32" width="16" height="2" fill="#382011"/>
+        <rect x="10" y="34" width="12" height="2" fill="#211209"/>
+      </svg>
+    `;
+  }
+
+  function getClosedBookSVG() {
+    return `
+      <svg viewBox="0 0 28 28" width="58" height="58" shape-rendering="crispEdges">
+        <!-- Contorno negro pixelado -->
+        <path d="M12 2h4v2h2v2h2v2h2v2h2v2h2v6h-2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-6h2v-2h2v-2h2v-2h2v-2h2z" fill="#1c0e06"/>
+        <!-- Cubierta marrón -->
+        <polygon points="14,4 23,12 14,20 5,12" fill="#8f6348"/>
+        <polygon points="14,5 21,12 14,18 7,12" fill="#a17356"/>
+        <!-- Placa dorada central -->
+        <rect x="11" y="9" width="6" height="4" fill="#f5e384"/>
+        <rect x="10" y="10" width="8" height="2" fill="#e6c85c"/>
+        <!-- Detalles dorados en el lomo -->
+        <rect x="5" y="14" width="2" height="2" fill="#d4af37"/>
+        <rect x="8" y="17" width="2" height="2" fill="#d4af37"/>
+        <rect x="11" y="20" width="2" height="2" fill="#d4af37"/>
+        <!-- Páginas laterales -->
+        <polygon points="15,21 23,14 23,17 15,24" fill="#d6c5b3"/>
+      </svg>
+    `;
+  }
+
+  function getOpenBookIconSVG() {
+    return `
+      <svg viewBox="0 0 32 24" width="64" height="48" shape-rendering="crispEdges">
+        <rect x="2" y="3" width="28" height="18" fill="#1c0e06"/>
+        <rect x="3" y="4" width="12" height="16" fill="#f7f5f0"/>
+        <rect x="17" y="4" width="12" height="16" fill="#f7f5f0"/>
+        <rect x="15" y="4" width="2" height="16" fill="#9e988c"/>
+        <rect x="5" y="7" width="8" height="1" fill="#c7c2b8"/>
+        <rect x="5" y="10" width="8" height="1" fill="#c7c2b8"/>
+        <rect x="5" y="13" width="4" height="4" fill="#c7c2b8"/>
+        <rect x="19" y="7" width="8" height="3" fill="#c7c2b8"/>
+        <rect x="19" y="12" width="8" height="1" fill="#c7c2b8"/>
+        <rect x="19" y="15" width="8" height="1" fill="#c7c2b8"/>
+      </svg>
+    `;
+  }
+
+  const npcSVGs = {
+    pastor: `<svg viewBox="0 0 24 30" width="76" height="95" shape-rendering="crispEdges">
+      <rect x="2" y="8" width="5" height="11" fill="#e6a844" stroke="#140903" stroke-width="1"/>
+      <rect x="7" y="3" width="10" height="5" fill="#ede4d3" stroke="#140903" stroke-width="1"/>
+      <rect x="7" y="7" width="10" height="7" fill="#8f4726" stroke="#140903" stroke-width="1"/>
+      <rect x="9" y="9" width="2" height="1" fill="#140903"/><rect x="13" y="9" width="2" height="1" fill="#140903"/>
+      <rect x="6" y="14" width="12" height="6" fill="#8fd16b" stroke="#140903" stroke-width="1"/>
+      <rect x="7" y="20" width="10" height="6" fill="#3f62b5" stroke="#140903" stroke-width="1"/>
+      <rect x="8" y="14" width="1" height="6" fill="#283d73"/><rect x="15" y="14" width="1" height="6" fill="#283d73"/>
+      <rect x="6" y="26" width="5" height="3" fill="#422c20"/><rect x="13" y="26" width="5" height="3" fill="#422c20"/>
+      <rect x="20" y="2" width="2" height="27" fill="#7d4925" stroke="#140903" stroke-width="0.7"/>
+    </svg>`,
+    maria: `<svg viewBox="0 0 24 28" width="76" height="88" shape-rendering="crispEdges">
+      <rect x="6" y="1" width="12" height="4" fill="#f5b841" stroke="#140903" stroke-width="1"/>
+      <rect x="5" y="4" width="14" height="21" fill="#2c75c9" stroke="#140903" stroke-width="1"/>
+      <rect x="8" y="6" width="8" height="8" fill="#f7cfa8"/>
+      <rect x="9" y="9" width="2" height="2" fill="#2463ab"/><rect x="13" y="9" width="2" height="2" fill="#2463ab"/>
+      <rect x="8" y="15" width="8" height="9" fill="#c92e2e"/>
+      <rect x="10" y="16" width="4" height="5" fill="#f7cfa8"/>
+    </svg>`,
+    jose: `<svg viewBox="0 0 24 30" width="76" height="95" shape-rendering="crispEdges">
+      <rect x="7" y="1" width="10" height="3" fill="#f5cf54" stroke="#140903" stroke-width="1"/>
+      <rect x="7" y="4" width="10" height="9" fill="#5e3219" stroke="#140903" stroke-width="1"/>
+      <rect x="8" y="6" width="8" height="6" fill="#f5cba4"/>
+      <rect x="9" y="8" width="1" height="2" fill="#140903"/><rect x="14" y="8" width="1" height="2" fill="#140903"/>
+      <rect x="6" y="13" width="12" height="14" fill="#784221" stroke="#140903" stroke-width="1"/>
+      <rect x="9" y="13" width="6" height="14" fill="#e6d3b3"/>
+      <rect x="13" y="12" width="6" height="7" fill="#f7f0e1" stroke="#140903" stroke-width="1"/>
+      <rect x="3" y="11" width="3" height="6" fill="#78b856"/>
+      <rect x="2" y="9" width="4" height="3" fill="#ffffff"/>
+    </svg>`,
+    rey: `<svg viewBox="0 0 24 30" width="76" height="95" shape-rendering="crispEdges">
+      <rect x="8" y="2" width="8" height="3" fill="#f0c05a" stroke="#140903" stroke-width="1"/>
+      <rect x="8" y="5" width="8" height="7" fill="#d9a077" stroke="#140903" stroke-width="1"/>
+      <rect x="6" y="12" width="12" height="15" fill="#6e2538" stroke="#140903" stroke-width="1"/>
+      <rect x="10" y="12" width="4" height="15" fill="#f0c05a"/>
+      <rect x="4" y="15" width="4" height="4" fill="#ffd452" stroke="#140903" stroke-width="1"/>
+    </svg>`
+  };
+
+  /* =========================================================================
+     ESTADO DEL JUEGO Y DATOS DE LIBROS / HABITACIONES
+     ========================================================================= */
+  const state = {
+    room: 1,
+    candleLit: false,
+    drawer1Open: false,
+    wardrobeOpen: false,
+    desk2Checked: false,
+    benchChecked: false,
+    inventory: [],
+    selectedItem: null,
+    unlockedDoors: { 1: false, 2: false, 3: false },
+    offeringsPlaced: { oro: false, incienso: false, mirra: false }
+  };
+
+  const booksData = {
+    isaias: {
+      title: "📖 PROFECÍA DE ISAÍAS (9, 1-6 y 40, 3-5)",
+      spreads: [
+        {
+          leftTitle: "Isaías 9, 1-6 — La Luz en Tinieblas",
+          left: `<p>«El pueblo que caminaba en tinieblas vio una gran luz; habitaban tierra de sombras, y una luz les brilló.»</p>
+                 <p>Porque un niño nos ha nacido, un hijo se nos ha dado.</p>`,
+          rightTitle: "Los Títulos del Niño",
+          right: `<p>Y se llamará su nombre:</p>
+                  <p>• <span class="verse-key">C</span>onsejero Admirable<br/>
+                     • <span class="verse-key">D</span>ios Fuerte<br/>
+                     • <span class="verse-key">P</span>adre Eterno<br/>
+                     • <span class="verse-key">P</span>ríncipe de Paz</p>`
+        },
+        {
+          leftTitle: "Isaías 40, 3-5 — Preparad el Camino",
+          left: `<p>«Una voz clama: En el desierto preparad el camino del Señor, enderezad en la estepa una calzada a nuestro Dios.»</p>`,
+          rightTitle: "Nota al margen",
+          right: `<p style="font-style:italic; color:#5e3419;">"Cuando enciendas la vela en la estancia, la pared de madera vieja te mostrará la orden de estas iniciales."</p>`
+        }
+      ]
+    },
+    lucas: {
+      title: "📖 EVANGELIO DE LUCAS (1 y 2)",
+      spreads: [
+        {
+          leftTitle: "Lucas 1, 26-28 — Nazaret",
+          left: `<p>El ángel Gabriel entró donde estaba María y le dijo: «Alégrate, llena de <span class="verse-key">gracia</span>, el <span class="verse-key">Señor</span> está contigo.»</p>`,
+          rightTitle: "Lucas 1, 39-56 — El Magníficat",
+          right: `<p>«Proclama mi alma la grandeza del Señor, y se alegra mi espíritu en Dios mi Salvador...»</p>`
+        },
+        {
+          leftTitle: "Lucas 2, 1-20 — Los Pastores",
+          left: `<p>Un ángel del Señor se les presentó a unos pastores que velaban al raso y la gloria del Señor los envolvió de claridad.</p>`,
+          rightTitle: "Lucas 2, 11 — La Hora del Anuncio",
+          right: `<p>«Os ha nacido hoy, en la ciudad de David, un Salvador, que es el Mesías, el Señor.»</p>
+                  <p>Cita marcada en tinta: <span class="verse-key">Lucas 2:11</span>.</p>`
+        }
+      ]
+    },
+    mateoJuan: {
+      title: "📖 JUAN 1, 14 Y MATEO (1 y 2)",
+      spreads: [
+        {
+          leftTitle: "Juan 1, 14 — La Palabra",
+          left: `<p>«Y la Palabra se hizo carne y habitó entre nosotros, y hemos contemplado su gloria, llena de gracia y de verdad.»</p>`,
+          rightTitle: "Mateo 1, 18-25 — El Sueño de José",
+          right: `<p>El ángel le dijo en sueños: «Dará a luz un hijo, y tú le pondrás por nombre <span class="verse-key">JESÚS</span>, porque él salvará a su pueblo.»</p>`
+        },
+        {
+          leftTitle: "Mateo 2, 1-12 — Los Magos",
+          left: `<p>Siguiendo una estrella hasta Belén, abrieron sus cofres y le ofrecieron <span class="verse-key">oro, incienso y mirra</span>.</p>`,
+          rightTitle: "Otro camino",
+          right: `<p>«Avisados en sueños que no volvieran donde Herodes, regresaron a su país por otro camino.»</p>`
+        }
+      ]
+    }
+  };
+
+  /* =========================================================================
+     INICIALIZACIÓN Y NIEVE EN LA VENTANA
+     ========================================================================= */
+  function initSnow() {
+    const win = document.getElementById("snow-window");
+    win.innerHTML = "";
+    for (let i = 0; i < 22; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.style.left = Math.random() * 185 + "px";
+      flake.style.animationDuration = (2.4 + Math.random() * 3) + "s";
+      flake.style.animationDelay = (-Math.random() * 4) + "s";
+      win.appendChild(flake);
+    }
+  }
+
+  function renderMenuPreview() {
+    const box = document.getElementById("menu-sprite-preview");
+    box.innerHTML = `
+      <div style="width:54px; height:64px;">${getCandleSVG(true)}</div>
+      <div>${getClosedBookSVG()}</div>
+      <div>${getOpenBookIconSVG()}</div>
+    `;
+  }
+
+  function startGame() {
+    document.getElementById("start-screen").style.display = "none";
+    renderScene();
+  }
+
+  function resetGame() {
+    state.room = 1;
+    state.candleLit = false;
+    state.drawer1Open = false;
+    state.wardrobeOpen = false;
+    state.desk2Checked = false;
+    state.benchChecked = false;
+    state.inventory = [];
+    state.selectedItem = null;
+    state.unlockedDoors = { 1: false, 2: false, 3: false };
+    state.offeringsPlaced = { oro: false, incienso: false, mirra: false };
+    renderScene();
+    say("Narrador", "Has vuelto al comienzo del portal invernal. La nieve sigue cayendo tras el cristal.");
+  }
+
+  function say(speaker, text) {
+    document.getElementById("speaker-name").textContent = speaker;
+    document.getElementById("dialogue-text").innerHTML = text;
+  }
+
+  function addItem(id, name, icon) {
+    if (!state.inventory.some(i => i.id === id)) {
+      state.inventory.push({ id, name, icon });
+      renderInventory();
+    }
+  }
+
+  function renderInventory() {
+    const list = document.getElementById("inventory-list");
+    if (state.inventory.length === 0) {
+      list.innerHTML = `<span style="color:#785338; font-size:0.85rem;">(Vacía — revisa cajones y armarios)</span>`;
+      return;
+    }
+    list.innerHTML = state.inventory.map(item => `
+      <div class="inv-slot interactive ${state.selectedItem === item.id ? "selected" : ""}" onclick="selectItem('${item.id}')">
+        <span>${item.icon}</span>
+        <span>${item.name}</span>
+      </div>
+    `).join("");
+  }
+
+  function selectItem(id) {
+    state.selectedItem = (state.selectedItem === id) ? null : id;
+    renderInventory();
+    const item = state.inventory.find(i => i.id === id);
+    if (state.selectedItem && item) {
+      say("Mochila", `Tienes en la mano: <strong>${item.name}</strong>. Haz clic en algún objeto de la habitación para usarlo.`);
+    }
+  }
+
+  /* =========================================================================
+     RENDERIZADO DE HABITACIONES
+     ========================================================================= */
+  function renderScene() {
+    const vp = document.getElementById("viewport");
+    const content = document.getElementById("scene-content");
+    const title = document.getElementById("room-title");
+
+    vp.classList.toggle("dimmed", !state.candleLit && state.room === 1);
+    renderInventory();
+
+    if (state.room === 1) {
+      title.textContent = "Habitación 1/4: El Cuarto del Escritorio";
+      content.innerHTML = `
+        ${state.candleLit ? `
+          <div class="wall-clue">
+            <strong>Grabado en la madera:</strong><br/>
+            «En tinieblas brilló una luz»<br/>
+            <span style="font-size:1.1rem; letter-spacing:4px;">C - D - P - P</span>
+          </div>
+        ` : ""}
+
+        <!-- Escritorio y cajón -->
+        <div class="hotspot desk-furniture" style="cursor:default;">
+          <div style="padding:6px 10px; font-size:0.78rem; color:#cbb28c;">Escritorio de roble</div>
+          <div class="hotspot drawer-box interactive" style="top:42px; left:18px;" onclick="interactDrawer1()">
+            ${state.drawer1Open ? "Abierto" : "Cajón"}
+          </div>
+          <div class="hotspot drawer-box interactive" style="top:42px; right:18px;" onclick="say('Cajón inferior', 'Solo hay virutas de madera seca y olor a pino navideño.')">
+            Cajón
+          </div>
+        </div>
+
+        <!-- Sprite propio: Vela sobre el escritorio -->
+        <div class="hotspot interactive" style="bottom:184px; left:82px; width:56px; height:68px;" onclick="interactCandleInScene()" title="Vela del escritorio">
+          ${getCandleSVG(state.candleLit)}
+        </div>
+
+        <!-- Sprite propio: Libro cerrado sobre el escritorio -->
+        <div class="hotspot interactive" style="bottom:182px; left:172px;" onclick="openBookModal('isaias')" title="Abrir libro de Isaías">
+          ${getClosedBookSVG()}
+        </div>
+
+        <!-- NPC: Caminante / Pastor -->
+        <div id="npc-actor" class="hotspot interactive npc-sprite" style="bottom:68px; left:340px; text-align:center;" onclick="talkPastor()">
+          ${npcSVGs.pastor}
+          <div style="background:#140903; border:1px solid #784627; font-size:0.75rem; padding:2px 6px;">Caminante</div>
+        </div>
+
+        <!-- Puerta con candado hacia Habitación 2 -->
+        <div class="hotspot interactive door-portal" onclick="interactDoor(1)">
+          <div style="font-size:0.8rem; color:var(--parchment);">Hacia Biblioteca</div>
+          <div class="padlock-badge">${state.unlockedDoors[1] ? "🔓 ABIERTA" : "🔒 4 LETRAS"}</div>
+        </div>
+      `;
+    } else if (state.room === 2) {
+      title.textContent = "Habitación 2/4: El Armario y la Biblioteca";
+      content.innerHTML = `
+        <!-- Armario viejo -->
+        <div class="hotspot interactive wardrobe-furniture" onclick="interactWardrobe()">
+          <div class="wardrobe-door">${state.wardrobeOpen ? "✨" : "🚪"}</div>
+          <div class="wardrobe-door">${state.wardrobeOpen ? "Abierto" : "Armario"}</div>
+        </div>
+
+        <!-- Mesa con libro de Lucas -->
+        <div class="hotspot desk-furniture" style="left:275px; width:180px; height:115px;">
+          <div style="padding:6px; font-size:0.78rem; color:#cbb28c;">Atril de lectura</div>
+        </div>
+        <div class="hotspot interactive" style="bottom:160px; left:335px;" onclick="openBookModal('lucas')" title="Leer crónicas de Lucas">
+          ${getClosedBookSVG()}
+        </div>
+
+        <!-- NPC: María -->
+        <div id="npc-actor" class="hotspot interactive npc-sprite" style="bottom:68px; left:495px; text-align:center;" onclick="talkMaria()">
+          ${npcSVGs.maria}
+          <div style="background:#140903; border:1px solid #784627; font-size:0.75rem; padding:2px 6px;">María</div>
+        </div>
+
+        <!-- Botón volver -->
+        <button class="px-btn" style="position:absolute; bottom:14px; left:14px; z-index:10;" onclick="goRoom(1)">◀ Volver al Escritorio</button>
+
+        <!-- Puerta con candado hacia Habitación 3 -->
+        <div class="hotspot interactive door-portal" onclick="interactDoor(2)">
+          <div style="font-size:0.8rem; color:var(--parchment);">Hacia Taller</div>
+          <div class="padlock-badge">${state.unlockedDoors[2] ? "🔓 ABIERTA" : "🔒 3 NÚMEROS"}</div>
+        </div>
+      `;
+    } else if (state.room === 3) {
+      title.textContent = "Habitación 3/4: El Taller de Madera";
+      content.innerHTML = `
+        <!-- Banco de carpintero -->
+        <div class="hotspot interactive desk-furniture" style="left:60px; width:235px; height:130px;" onclick="interactWorkbench()">
+          <div style="padding:8px; font-size:0.8rem; color:var(--gold);">Banco de Carpintero</div>
+          <div class="drawer-box" style="bottom:16px; left:20px; width:190px;">
+            ${state.benchChecked ? "Compartimento revisado" : "Cajón de herramientas"}
+          </div>
+        </div>
+
+        <!-- Libro de Juan y Mateo -->
+        <div class="hotspot interactive" style="bottom:176px; left:145px;" onclick="openBookModal('mateoJuan')" title="Leer evangelios de Juan y Mateo">
+          ${getClosedBookSVG()}
+        </div>
+
+        <!-- NPC: San José con el Niño -->
+        <div id="npc-actor" class="hotspot interactive npc-sprite" style="bottom:68px; left:355px; text-align:center;" onclick="talkJose()">
+          ${npcSVGs.jose}
+          <div style="background:#140903; border:1px solid #784627; font-size:0.75rem; padding:2px 6px;">José</div>
+        </div>
+
+        <button class="px-btn" style="position:absolute; bottom:14px; left:14px; z-index:10;" onclick="goRoom(2)">◀ Volver a Biblioteca</button>
+
+        <!-- Puerta final hacia el Portal de Belén -->
+        <div class="hotspot interactive door-portal" onclick="interactDoor(3)">
+          <div style="font-size:0.8rem; color:var(--parchment);">Salida al Portal</div>
+          <div class="padlock-badge">${state.unlockedDoors[3] ? "🔓 ABIERTA" : "🔒 5 LETRAS"}</div>
+        </div>
+      `;
+    } else if (state.room === 4) {
+      title.textContent = "Habitación 4/4: El Portal de Belén";
+      const allPlaced = state.offeringsPlaced.oro && state.offeringsPlaced.incienso && state.offeringsPlaced.mirra;
+      content.innerHTML = `
+        <!-- Altar de ofrendas -->
+        <div class="hotspot interactive desk-furniture" style="left:80px; width:270px; height:135px; text-align:center; padding:10px;" onclick="placeOffering()">
+          <div style="color:var(--gold); font-weight:bold; margin-bottom:8px;">⭐ PESEBRE Y ALTAR DE OFRENDAS</div>
+          <div style="display:flex; justify-content:space-around; font-size:0.85rem;">
+            <div>${state.offeringsPlaced.oro ? "🪙 Oro" : "⬜ Oro"}</div>
+            <div>${state.offeringsPlaced.incienso ? "🏺 Incienso" : "⬜ Incienso"}</div>
+            <div>${state.offeringsPlaced.mirra ? "🧪 Mirra" : "⬜ Mirra"}</div>
+          </div>
+          <div style="margin-top:12px; font-size:0.78rem; color:var(--parchment-dim);">
+            ${allPlaced ? "¡Los tres dones brillan bajo la estrella!" : "Selecciona cada don en tu mochila y pulsa aquí"}
+          </div>
+        </div>
+
+        <!-- NPC: Rey Mago -->
+        <div id="npc-actor" class="hotspot interactive npc-sprite" style="bottom:68px; left:410px; text-align:center;" onclick="talkRey()">
+          ${npcSVGs.rey}
+          <div style="background:#140903; border:1px solid #784627; font-size:0.75rem; padding:2px 6px;">Mago de Oriente</div>
+        </div>
+
+        <button class="px-btn" style="position:absolute; bottom:14px; left:14px; z-index:10;" onclick="goRoom(3)">◀ Volver al Taller</button>
+
+        ${allPlaced ? `
+          <div class="hotspot interactive door-portal" style="border-color:var(--gold); box-shadow:0 0 25px rgba(240,192,90,0.7);" onclick="finishGame()">
+            <div style="font-size:0.85rem; color:var(--gold); font-weight:bold;">✨ OTRO CAMINO</div>
+            <div class="padlock-badge">SALIR</div>
+          </div>
+        ` : ""}
+      `;
+    }
+  }
+
+  function goRoom(num) {
+    state.room = num;
+    renderScene();
+  }
+
+  function hopNPC() {
+    const el = document.getElementById("npc-actor");
+    if (!el) return;
+    el.classList.remove("npc-hop");
+    void el.offsetWidth;
+    el.classList.add("npc-hop");
+  }
+
+  /* =========================================================================
+     INTERACCIONES CON MUEBLES Y NPCs
+     ========================================================================= */
+  function interactDrawer1() {
+    if (!state.drawer1Open) {
+      state.drawer1Open = true;
+      addItem("fosforo", "Caja de fósforos", "🔥");
+      addItem("mirra", "Frasco de Mirra", "🧪");
+      renderScene();
+      say("Cajón del escritorio", "Entre cartas antiguas encuentras una <strong>Caja de fósforos</strong> y un pequeño <strong>Frasco de Mirra</strong>.");
+    } else {
+      say("Cajón del escritorio", "Ya recogiste los fósforos y la mirra de este cajón.");
+    }
+  }
+
+  function interactCandleInScene() {
+    if (state.candleLit) {
+      openCandleModal();
+      say("Vela encendida", "La llama baila suavemente iluminando las iniciales grabadas en la pared.");
+      return;
+    }
+    const hasMatch = state.inventory.some(i => i.id === "fosforo");
+    if (!hasMatch) {
+      say("Vela apagada", "Es una vela sobre un platillo oscuro, pero está apagada. Necesitas algo para prenderla.");
+      return;
+    }
+    openCandleModal();
+  }
+
+  function interactWardrobe() {
+    if (!state.wardrobeOpen) {
+      state.wardrobeOpen = true;
+      addItem("oro", "Moneda de Oro", "🪙");
+      renderScene();
+      say("Armario de madera", "Las bisagras chirrían al abrirse. Entre mantas de invierno hallas una <strong>Moneda de Oro</strong> y una nota que menciona <em>Lucas 2:11</em>.");
+    } else {
+      say("Armario de madera", "Revisas de nuevo el armario: la nota cita el anuncio a los pastores en la ciudad de David.");
+    }
+  }
+
+  function interactWorkbench() {
+    if (!state.benchChecked) {
+      state.benchChecked = true;
+      addItem("incienso", "Cofre de Incienso", "🏺");
+      renderScene();
+      say("Banco de carpintero", "Abres el cajón de herramientas y encuentras un <strong>Cofre de Incienso</strong> junto a una talla inacabada en madera.");
+    } else {
+      say("Banco de carpintero", "El aroma del incienso y la madera recién cortada llena el taller.");
+    }
+  }
+
+  function talkPastor() {
+    hopNPC();
+    say("Caminante", "«Hace frío ahí fuera... Si enciendes esa vela con un fósforo y lees al profeta Isaías, la oscuridad te mostrará las cuatro iniciales del que ha de nacer.»");
+  }
+
+  function talkMaria() {
+    hopNPC();
+    say("María", "«En Nazaret recibí un saludo lleno de gracia, y luego a unos pastores se les anunció al Salvador. Mira el número de aquel versículo en el libro de Lucas.»");
+  }
+
+  function talkJose() {
+    hopNPC();
+    say("José", "«En sueños me dijeron que no temiera y qué nombre ponerle al niño, pues él salvará a su pueblo. Ese nombre abre el paso hacia el portal.»");
+  }
+
+  function talkRey() {
+    hopNPC();
+    say("Mago de Oriente", "«Seguimos la estrella hasta Belén con tres dones: oro, incienso y mirra. Déjalos en el pesebre y partiremos por otro camino lejos de Herodes.»");
+  }
+
+  /* =========================================================================
+     PRIMERA PERSONA: MINIJUEGO ENCENDER LA VELA CON FÓSFORO
+     ========================================================================= */
+  let matchStruck = false;
+
+  function openCandleModal() {
+    matchStruck = false;
+    const modal = document.getElementById("candle-modal");
+    const stage = document.getElementById("candle-stage");
+    const container = document.getElementById("candle-svg-container");
+    const fire = document.getElementById("match-fire");
+    const btnStrike = document.getElementById("btn-strike-match");
+    const btnIgnite = document.getElementById("btn-ignite-wick");
+    const status = document.getElementById("candle-status-text");
+
+    container.innerHTML = getCandleSVG(state.candleLit, false);
+    fire.classList.remove("on");
+    stage.classList.toggle("lit", state.candleLit);
+
+    if (state.candleLit) {
+      btnStrike.style.display = "none";
+      btnIgnite.style.display = "none";
+      status.textContent = "La vela ya está encendida y calienta la habitación.";
+    } else {
+      btnStrike.style.display = "inline-block";
+      btnIgnite.style.display = "none";
+      status.textContent = "1. Pulsa «Raspar fósforo» y luego acerca la cerilla a la mecha de la vela.";
+    }
+
+    modal.style.display = "flex";
+  }
+
+  function closeCandleModal() {
+    document.getElementById("candle-modal").style.display = "none";
+  }
+
+  function spawnSparks(x, y) {
+    const stage = document.getElementById("candle-stage");
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement("div");
+      s.className = "spark-dot";
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.setProperty("--tx", (Math.random() * 64 - 32) + "px");
+      s.style.setProperty("--ty", (Math.random() * -56 - 10) + "px");
+      stage.appendChild(s);
+      setTimeout(() => s.remove(), 520);
+    }
+  }
+
+  function strikeMatchAction() {
+    if (state.candleLit) return;
+    matchStruck = true;
+    document.getElementById("match-fire").classList.add("on");
+    document.getElementById("btn-strike-match").style.display = "none";
+    document.getElementById("btn-ignite-wick").style.display = "inline-block";
+    document.getElementById("candle-status-text").textContent = "2. Arrastra el fósforo encendido hasta la mecha o pulsa «Acercar fuego a la mecha».";
+    const stage = document.getElementById("candle-stage");
+    spawnSparks(stage.offsetWidth - 95, stage.offsetHeight - 40);
+  }
+
+  function igniteCandleAction() {
+    if (state.candleLit) return;
+    state.candleLit = true;
+    matchStruck = false;
+
+    const stage = document.getElementById("candle-stage");
+    const container = document.getElementById("candle-svg-container");
+    document.getElementById("match-fire").classList.remove("on");
+    document.getElementById("btn-ignite-wick").style.display = "none";
+    document.getElementById("candle-status-text").textContent = "✨ ¡La llama prende! La cálida luz revela un mensaje oculto en la habitación.";
+
+    stage.classList.add("lit");
+    container.innerHTML = getCandleSVG(true, true);
+    spawnSparks(stage.offsetWidth / 2, stage.offsetHeight / 2 - 24);
+
+    renderScene();
+    say("Luz en la oscuridad", "Has encendido la vela. Su resplandor cálido ilumina unas letras grabadas en la pared de madera vieja.");
+  }
+
+  // Seguimiento del fósforo con el ratón o toque táctil dentro de la vista de la vela
+  (function setupMatchMove() {
+    const stage = document.getElementById("candle-stage");
+    const stick = document.getElementById("matchstick");
+
+    function handlePointerMove(clientX, clientY) {
+      if (!matchStruck || state.candleLit) return;
+      const rect = stage.getBoundingClientRect();
+      const x = Math.max(10, Math.min(rect.width - 90, clientX - rect.left - 12));
+      const y = Math.max(10, Math.min(rect.height - 24, clientY - rect.top - 8));
+      stick.style.left = x + "px";
+      stick.style.top = y + "px";
+      stick.style.right = "auto";
+      stick.style.bottom = "auto";
+
+      // Comprobar proximidad con el centro superior de la vela (la mecha)
+      const wickX = rect.width / 2;
+      const wickY = rect.height / 2 - 28;
+      if (Math.hypot(x - wickX, y - wickY) < 46) {
+        igniteCandleAction();
+      }
+    }
+
+    stage.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+    stage.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 0) {
+        e.preventDefault();
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+  })();
+
+  /* =========================================================================
+     MANIFIESTO DE APLICACIÓN (PWA / EMPaquetado App Móvil)
+     ========================================================================= */
+  (function registerAppManifest() {
+    const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' shape-rendering='crispEdges'><rect width='64' height='64' fill='%23261309'/><rect x='28' y='6' width='8' height='6' fill='%23e61c1c'/><rect x='22' y='12' width='20' height='12' fill='%23f24916'/><rect x='26' y='18' width='12' height='6' fill='%23ffae19'/><rect x='20' y='28' width='24' height='24' fill='%23f7f0c8'/><rect x='12' y='52' width='40' height='6' fill='%23593018'/></svg>`;
+    const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+    const manifestData = {
+      name: "El Portal de la Luz — Escape Room Navideño",
+      short_name: "Portal de la Luz",
+      start_url: "./index.html",
+      display: "standalone",
+      orientation: "landscape",
+      background_color: "#140904",
+      theme_color: "#261309",
+      icons: [
+        { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+        { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+    document.getElementById("app-manifest").setAttribute("href", URL.createObjectURL(blob));
+  })();
+
+  /* =========================================================================
+     PRIMERA PERSONA: PANTALLA LEYENDO EL LIBRO ABIERTO
+     ========================================================================= */
+  let activeBook = null;
+  let activeSpread = 0;
+
+  function openBookModal(bookKey) {
+    activeBook = booksData[bookKey];
+    activeSpread = 0;
+    document.getElementById("book-modal-title").textContent = activeBook.title;
+    document.getElementById("book-modal").style.display = "flex";
+    renderBookPages(false);
+  }
+
+  function closeBookModal() {
+    document.getElementById("book-modal").style.display = "none";
+  }
+
+  function changeBookSpread(dir) {
+    if (!activeBook) return;
+    const next = activeSpread + dir;
+    if (next >= 0 && next < activeBook.spreads.length) {
+      activeSpread = next;
+      renderBookPages(true);
+    }
+  }
+
+  function renderBookPages(animate) {
+    const spread = activeBook.spreads[activeSpread];
+    const left = document.getElementById("book-left-page");
+    const right = document.getElementById("book-right-page");
+
+    left.innerHTML = `<div><h4>${spread.leftTitle}</h4>${spread.left}</div><div style="font-size:0.8rem; color:#7a5230;">Pág. ${activeSpread * 2 + 1}</div>`;
+    right.innerHTML = `<div><h4>${spread.rightTitle}</h4>${spread.right}</div><div style="font-size:0.8rem; color:#7a5230; text-align:right;">Pág. ${activeSpread * 2 + 2}</div>`;
+
+    if (animate) {
+      left.classList.remove("page-turned");
+      right.classList.remove("page-turned");
+      void left.offsetWidth;
+      left.classList.add("page-turned");
+      right.classList.add("page-turned");
+    }
+
+    document.getElementById("book-page-num").textContent = `Hoja ${activeSpread + 1} de ${activeBook.spreads.length}`;
+    document.getElementById("btn-book-prev").disabled = activeSpread === 0;
+    document.getElementById("btn-book-next").disabled = activeSpread === activeBook.spreads.length - 1;
+  }
+
+  /* =========================================================================
+     CANDADOS ENTRE HABITACIONES Y OFRENDA FINAL
+     ========================================================================= */
+  let currentDoorNum = null;
+  const doorConfigs = {
+    1: { code: "CDPP", next: 2, title: "🔒 CANDADO DE LA BIBLIOTECA (4 LETRAS)", desc: "Introduce las cuatro iniciales reveladas por la luz de Isaías 9, 6." },
+    2: { code: "211", next: 3, title: "🔒 CANDADO DEL TALLER (3 NÚMEROS)", desc: "Introduce el capítulo y versículo del anuncio del Salvador a los pastores en Lucas." },
+    3: { code: "JESUS", next: 4, title: "🔒 CANDADO DEL PORTAL (5 LETRAS)", desc: "Introduce el nombre revelado en sueños a José (sin tilde)." }
+  };
+
+  function interactDoor(num) {
+    if (state.unlockedDoors[num]) {
+      goRoom(doorConfigs[num].next);
+      return;
+    }
+    currentDoorNum = num;
+    const cfg = doorConfigs[num];
+    document.getElementById("lock-title").textContent = cfg.title;
+    document.getElementById("lock-desc").textContent = cfg.desc;
+    document.getElementById("lock-input").value = "";
+    document.getElementById("lock-feedback").textContent = "";
+    document.getElementById("lock-modal").style.display = "flex";
+    setTimeout(() => document.getElementById("lock-input").focus(), 50);
+  }
+
+  function closeLockModal() {
+    document.getElementById("lock-modal").style.display = "none";
+  }
+
+  function submitLockCode() {
+    const cfg = doorConfigs[currentDoorNum];
+    const val = document.getElementById("lock-input").value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const fb = document.getElementById("lock-feedback");
+
+    if (val === cfg.code) {
+      state.unlockedDoors[currentDoorNum] = true;
+      fb.style.color = "var(--ok)";
+      fb.textContent = "🔓 ¡Click! El candado se abre.";
+      setTimeout(() => {
+        closeLockModal();
+        goRoom(cfg.next);
+        say("Puerta abierta", "Has avanzado a la siguiente estancia del portal navideño.");
+      }, 550);
+    } else {
+      fb.style.color = "var(--err)";
+      fb.textContent = "❌ Clave incorrecta. Revisa los libros y habla con los personajes.";
+    }
+  }
+
+  document.getElementById("lock-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitLockCode();
+  });
+
+  function placeOffering() {
+    if (!state.selectedItem || !["oro", "incienso", "mirra"].includes(state.selectedItem)) {
+      say("Pesebre", "Selecciona primero el Oro, el Incienso o la Mirra en tu mochila para depositarlo aquí.");
+      return;
+    }
+    state.offeringsPlaced[state.selectedItem] = true;
+    state.inventory = state.inventory.filter(i => i.id !== state.selectedItem);
+    state.selectedItem = null;
+    renderScene();
+    say("Ofrenda colocada", "Has dejado el don junto al pesebre bajo la luz de la estrella.");
+  }
+
+  function finishGame() {
+    say("¡FELIZ NAVIDAD — MISIÓN COMPLETADA!", "🌟 Siguiendo la estrella y regresando por otro camino lejos de Herodes, has completado <strong>El Portal de la Luz</strong>.");
+  }
+
+  function requestHint() {
+    const hints = {
+      1: "Abre el cajón del escritorio para coger los fósforos, enciende la vela y lee el libro de Isaías.",
+      2: "Abre el armario viejo, habla con María y lee el capítulo 2 de Lucas en el atril.",
+      3: "Revisa el banco de carpintero, habla con José y lee Mateo 1 en el libro.",
+      4: "Selecciona cada uno de los tres regalos en tu mochila y colócalos en el pesebre."
+    };
+    say("💡 Pista", hints[state.room]);
+  }
+
+  // Arranque inicial
+  initSnow();
+  renderMenuPreview();
+</script>
+</body>
+</html>
